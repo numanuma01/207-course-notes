@@ -27,19 +27,73 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+interface Borrowable {
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + borrow(member : Member, date : LocalDate) : Loan
+  + placeHold(member : Member) : Hold
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+class LoanableItem {
+  - format : MediaFormat
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + borrow(member : Member, date : LocalDate) : Loan
+  + placeHold(member : Member) : Hold
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+enum MediaFormat {
+  BOOK
+  DVD
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class ReferenceItem
 
-' TODO: add the arrows between all of your types.
+class Catalogue {
+  + addItem(item : Item) : void
+  + findItem(catalogueNumber : String) : Item
+}
+
+class MemberDirectory {
+  + logIn(memberNumber : String) : Member
+}
+
+class Member {
+  - memberNumber : String
+  + borrow(item : Borrowable, date : LocalDate) : Loan
+  + placeHold(item : Borrowable) : Hold
+}
+
+class Librarian {
+  + addItem(catalogue : Catalogue, item : Item) : void
+  + waiveLateFee(fee : LateFee) : void
+}
+
+class Loan {
+  - dueDate : LocalDate
+}
+
+class Hold
+
+class LateFee {
+  - amount : BigDecimal
+  - waived : boolean
+  + waive() : void
+}
+
+Item <|-- LoanableItem
+Item <|-- ReferenceItem
+Borrowable <|.. LoanableItem
+LoanableItem --> MediaFormat
+Catalogue "1" o-- "0..*" Item
+MemberDirectory "1" o-- "0..*" Member
+LoanableItem "1" --> "0..1" Loan : active loan
+LoanableItem "1" --> "0..*" Hold : holds
+Loan "0..*" --> "1" Member : borrower
+Hold "0..*" --> "1" Member : requester
+Member "1" -- "0..*" LateFee
+Member ..> Borrowable
+Librarian ..> Catalogue
+Librarian ..> LateFee
 
 @enduml
