@@ -1,4 +1,9 @@
+import java.awt.BorderLayout;
 import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -32,14 +37,35 @@ public class RegistrationForm {
    * @return the form's root panel
    */
   public static JPanel buildForm() {
-    JPanel panel = new JPanel(new FlowLayout());
-    panel.add(new JLabel("First name:"));
-    panel.add(new JTextField(12));
-    panel.add(new JLabel("Last name:"));
-    panel.add(new JTextField(12));
-    panel.add(new JButton("Submit"));
-    panel.add(new JButton("Cancel"));
+    JPanel fields = new JPanel(new GridBagLayout());
+    addField(fields, 0, "First name:");
+    addField(fields, 1, "Last name:");
+
+    JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 5));
+    buttons.add(new JButton("Submit"));
+    buttons.add(new JButton("Cancel"));
+
+    JPanel panel = new JPanel(new BorderLayout());
+    panel.setBorder(BorderFactory.createEmptyBorder(13, 16, 13, 16));
+    panel.add(fields, BorderLayout.CENTER);
+    panel.add(buttons, BorderLayout.SOUTH);
     return panel;
+  }
+
+  private static void addField(JPanel fields, int row, String name) {
+    JTextField field = new JTextField(12);
+    JLabel label = new JLabel(name);
+    label.setLabelFor(field);
+
+    GridBagConstraints constraints = new GridBagConstraints();
+    constraints.gridy = row;
+    constraints.anchor = GridBagConstraints.WEST;
+    constraints.insets = new Insets(4, 4, 4, 14);
+    constraints.gridx = 0;
+    fields.add(label, constraints);
+    constraints.gridx = 1;
+    constraints.insets = new Insets(4, 4, 4, 4);
+    fields.add(field, constraints);
   }
 
   /** Shows the form in a window so you can compare it with the target picture. */
